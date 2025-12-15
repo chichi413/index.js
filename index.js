@@ -1,39 +1,59 @@
-// defination of the function EmployeeInfo
-function EmployeeInfo(name,Salary) {
-console.log("Wellcome " + name+ "Your monthly Salary is "+ Salary)
+var express=require("express")
+var fs= require("fs")
+var app=express()
+// add middle ware function for body parsing
+var bodyParser = require("body-parser");
+app.use(bodyParser.urlencoded({ extended: true }));
+app.get('/',function(req,res){
+res.send("hello it is my first express application")
+})
+app.listen(3000,function(){console.log("server is running on port 3000")})
+app.get('/about',function(req,res)
+{ res.send("This is basic express application ")
+})
+app.get('/users/:userId/books/:bookId', function (req, res) { res.send(req.params)
+})
+app.get('/GetStudents',function (req,res)
+{ studentdata={}
+fs.readFile(__dirname + "/" + "Student.json", 'utf8', function (err,data) { console.log( data );
+res.json({ 'status':true, 'Status_Code':200,'requested at': req.localtime, 'requrl':req.url,'request Method':req.method, 'studentdata':JSON.parse(data)});
+});
+})
+app.get('/GetStudentid/:id',(req,res)=>{
+studentdata={}
+fs.readFile(__dirname + "/" + "Student.json", 'utf8', function (err, data) {
+var students= JSON.parse(data)
+var student=students["Student"+req.params.id]
+console.log("student",student)
+if (student)
+res.json(student)
+else
+res.json({ 'status':true, 'Status_Code':200,
+'requested at': req.localtime, 'requrl':req.url,'request Method':req.method, 'studentdata':JSON.parse(data)});
+});
+})
+app.get('/studentinfo',function(req,res)
+{
+res.sendFile('StudentInfo.html', { root: __dirname });
+})
+app.post('/submit-data', function (req, res) {
+var name = req.body.firstName + ' ' + req.body.lastName+ ' ';
+// ...existing code...
+var name = req.body.firstName + ' ' + req.body.lastName+ ' ';
+// fixed: split into two declarations so Qual is defined
+var Age = req.body.myAge + ' Gender: ' + req.body.gender;
+var Qual = 'Qualification: ' + req.body.Qual;
+console.log(req.body.Qual) 
+res.send({
+status: true,
+message: 'form Details', data: {
+name: name, age:Age, Qualification:Qual,
 }
-console.log ("This is my first progame")
-var EmpName="John"
-var EmpSalary= 50000
-// calling of the function EmployeeInfo
-EmployeeInfo(EmpName,EmpSalary)
-const EmpSkills= (skills)=> {
-console.log("Expert in "+ skills)
+});console.log(req.body.Qual) 
+res.send({
+status: true,
+message: 'form Details', data: {
+name: name, age:Age, Qualification:Qual,
 }
-EmpSkills("java")
-const student= require('./StudentInfo')
-const person = require('./person')
-// because getName is the function so we use ()
-console.log("Student Name:" +student.getName())
-console.log(student.Location())
-console.log(student.dob)
-// because dob is a variable so we do nt use ()
-console.log(student.Studentgrade())
-console.log("grade is "+student.Studentgrade(55) )
-// creating new Person
-person1= new person("Jim","USA",
-"myemail@gmail.com")
-console.log("using Person Module",person1.getPersonInfo())
-console.log("Programe ended")
-os=require("os")
-const util=require('util')
-console.log("temporary directory"+ os.tmpdir() )
-console.log("hostname: "+ os.hostname())
-console.log("OS : " + os.platform() +"release:"+ os.release())
-console.log("Uptime"+ (os.uptime())/3600 +" hours")
-console.log("userInfo" + util.inspect(os.userInfo()))
-console.log("Memory "+ os.totalmem()/1000000000 + "Giga byte")
-console.log(" free: "+os.freemem()/1000000000 + "Giga byte")
-console.log("CPU "+ util.inspect(os.cpus()))
-console.log("Network"+ util.inspect(os.networkInterfaces()))
-console.log("programe end")
+});
+});
